@@ -2,7 +2,18 @@
   "name": "vevit-software-studios-web",
   "private": true,
   "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy --prebuilt"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "^1.4.0",
+    "vite": "^8.4.6"
+  },
   "dependencies": {
-    "resend": "^4.0.1"
+    "three": "^0.188.0"
   }
 }

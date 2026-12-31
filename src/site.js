@@ -1,5 +1,24 @@
-// VeVit Software Studios: malé chování stránky (menu, kopírování, formulář, zásady, nahoru).
+// VeVit Software Studios: malé chování stránky (3D scény, kniha, menu, kopírování, formulář, zásady).
 // Obsah stránky je statické HTML; skript přidává jen interakce.
+import { initBook } from './book.js';
+
+// 3D scény se načítají zvlášť, aby nezdržovaly text. Bez WebGL stránka funguje i bez nich.
+(function () {
+  var html = document.documentElement;
+  function noIntro() { html.classList.remove('has-intro', 'in-intro'); }
+
+  var book = document.querySelector('[data-book]');
+  if (book) initBook(book);
+
+  var hall = document.querySelector('[data-hall]');
+  if (window.WebGL2RenderingContext) {
+    if (html.classList.contains('has-intro')) {
+      import('./intro.js').then(function (m) { m.initIntro(document.querySelector('[data-intro]')); }).catch(function (e) { console.warn(e); noIntro(); });
+    }
+    import('./hall.js').then(function (m) { m.initHall(hall); }).catch(function (e) { console.warn(e); });
+  }
+})();
+
 (function () {
   'use strict';
 
@@ -102,15 +121,6 @@
       if (e.target === privacy || e.target.closest('[data-close-privacy]')) privacy.close();
     });
     privacy.addEventListener('close', function () { if (lastTrigger) lastTrigger.focus(); });
-  }
-
-  // Zpět nahoru
-  var toTop = $('[data-top]');
-  if (toTop) {
-    var onScroll = function () { toTop.hidden = window.scrollY < 800; };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
   // Formulář poptávky: stejný požadavek na /api/contact jako dříve
