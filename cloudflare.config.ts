@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig({
   worker: {
@@ -16,6 +16,10 @@ export default defineConfig({
     workersDev: false,
     previewUrls: false,
     observability: { enabled: false, logs: { enabled: false } },
+    env: {
+      // Kontaktní formulář: nejvýš 3 odeslání za minutu z jedné IP adresy.
+      CONTACT_LIMIT: bindings.rateLimit({ namespace: "1001", simple: { limit: 3, period: 60 } }),
+    },
     // Secret RESEND_API_KEY se zadává v dashboardu (viz README), nasazení ho nesmaže.
   },
 });

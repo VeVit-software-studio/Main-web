@@ -18,6 +18,14 @@ async function handleContact(request, env) {
   if (request.method !== 'POST') {
     return reply(405, false, 'Method not allowed.', { Allow: 'POST' });
   }
+  // Formulář posílá jen náš web. Cizí stránka ani skript bez hlavičky Origin neprojde.
+  if (request.headers.get('Origin') !== new URL(request.url).origin) {
+    return reply(403, false, 'Neplatný požadavek.');
+  }
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (env.CONTACT_LIMIT && !(await env.CONTACT_LIMIT.limit({ key: ip })).success) {
+    return reply(429, false, 'Příliš mnoho pokusů. Zkuste to prosím za minutu.');
+  }
 
   let body;
   try {
@@ -43,6 +51,9 @@ async function handleContact(request, env) {
 
   if (!name || !email || !message || !souhlas) {
     return reply(400, false, 'Vyplňte prosím jméno, e-mail, zprávu a odsouhlaste zpracování údajů.');
+  }
+  if ([name, firma, email, telefon, typ, rozpocet].some((v) => v.length > 200) || message.length > 5000) {
+    return reply(400, false, 'Některé pole je příliš dlouhé. Zpráva může mít nejvýš 5 000 znaků.');
   }
   if (!EMAIL_RE.test(email)) {
     return reply(400, false, 'Zadejte prosím platnou e-mailovou adresu.');
